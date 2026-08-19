@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>clinicaVeterinaria — Ficha do Banco de Dados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAF0EB;
+    --paper-deep:#DCE6DE;
+    --card:#F8FAF4;
+    --ink:#1B3B32;
+    --ink-soft:#3F5A50;
+    --ink-faint:#6C8579;
+    --amber:#C98A2C;
+    --amber-deep:#9C6A1D;
+    --rust:#B5482F;
+    --line:#B7C7BB;
+    --line-soft:#D3DED6;
+    --code-bg:#16261F;
+    --code-text:#DCEAE0;
+    --code-key:#E7B267;
+    --code-str:#9FCB9A;
+    --code-com:#5F8574;
+    --radius:10px;
+    --shadow: 0 2px 0 rgba(27,59,50,0.06), 0 10px 24px -14px rgba(27,59,50,0.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+  h1,h2,h3,h4{
+    font-family:'Zilla Slab', serif;
+    color:var(--ink);
+    margin:0 0 .4em 0;
+    letter-spacing:.2px;
+  }
+  a{color:var(--amber-deep);}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: radial-gradient(rgba(27,59,50,0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .hero{
+    position:relative;
+    padding:64px 0 40px;
+    border-bottom:2px solid var(--ink);
+    overflow:hidden;
+  }
+  .hero .wrap{position:relative; z-index:1;}
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    padding:5px 12px; border-radius:100px;
+    background:var(--card);
+  }
+  .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--rust);}
+  .hero h1{
+    font-size:clamp(34px, 5vw, 58px);
+    font-weight:700;
+    margin-top:20px;
+    max-width:820px;
+    line-height:1.04;
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--amber-deep);
+  }
+  .hero p.lede{
+    font-size:18px;
+    max-width:640px;
+    color:var(--ink-soft);
+    margin-top:16px;
+  }
+  .stamp{
+    position:absolute;
+    top:36px; right:28px;
+    width:132px; height:132px;
+    border:3px solid var(--rust);
+    border-radius:50%;
+    color:var(--rust);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    transform:rotate(9deg);
+    opacity:.85;
+  }
+  .stamp span{display:block;}
+  .stamp .big{font-family:'Zilla Slab',serif; font-size:19px; font-weight:700; letter-spacing:2px; margin:4px 0;}
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:10px;
+    margin-top:28px;
+  }
+  .meta-pill{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 16px;
+    font-size:14px;
+  }
+  .meta-pill b{display:block; font-family:'Zilla Slab',serif; font-size:22px; color:var(--ink);}
+  .meta-pill span{color:var(--ink-faint); font-size:12.5px;}
+
+  .tabbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper-deep);
+    border-bottom:2px solid var(--ink);
+  }
+  .tabbar .wrap{
+    display:flex; gap:2px;
+    overflow-x:auto;
+    padding-top:0; padding-bottom:0;
+    scrollbar-width:thin;
+  }
+  .tabbar a{
+    flex:0 0 auto;
+    text-decoration:none;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.4px;
+    padding:12px 16px 10px;
+    border-right:1px solid var(--line-soft);
+    white-space:nowrap;
+    position:relative;
+    transition:color .15s ease;
+  }
+  .tabbar a:hover{color:var(--ink);}
+  .tabbar a:hover::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:var(--amber);
+  }
+
+  section{position:relative; z-index:1;}
+
+  .intro{padding:56px 0 20px;}
+  .intro .grid{
+    display:grid; grid-template-columns:1.1fr .9fr; gap:44px;
+  }
+  .intro h2{font-size:28px;}
+  .intro p{color:var(--ink-soft); margin:0 0 14px;}
+  .side-note{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--amber);
+    border-radius:6px;
+    padding:18px 20px;
+    font-size:14.5px;
+    color:var(--ink-soft);
+  }
+  .side-note b{color:var(--ink);}
+
+  .diagram-section{padding:24px 0 60px;}
+  .diagram-frame{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+    overflow-x:auto;
+  }
+  .diagram-frame svg{display:block; min-width:900px; width:100%; height:auto;}
+  .legend{
+    display:flex; flex-wrap:wrap; gap:22px;
+    margin-top:16px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .legend-item{display:flex; align-items:center; gap:8px;}
+  .legend-line{width:26px; height:0; border-top:2px solid var(--ink);}
+  .legend-line.dashed{border-top:2px dashed var(--rust);}
+  .legend-badge{
+    display:inline-block; font-size:10px; font-weight:700;
+    padding:1px 5px; border-radius:3px; letter-spacing:.5px;
+  }
+  .legend-badge.pk{background:var(--amber); color:#fff;}
+  .legend-badge.fk{background:var(--ink-soft); color:#fff;}
+
+  .ficha-section{padding:10px 0 64px; scroll-margin-top:56px;}
+  .ficha{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    position:relative;
+    padding:0;
+    overflow:hidden;
+  }
+  .ficha::before{
+    content:"";
+    position:absolute; top:14px; left:24px;
+    width:12px; height:12px; border-radius:50%;
+    background:var(--paper);
+    box-shadow: 34px 0 0 var(--paper);
+    border:1px solid var(--line);
+  }
+  .ficha-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:20px; flex-wrap:wrap;
+    padding:40px 32px 20px;
+    border-bottom:1px dashed var(--line);
+  }
+  .ficha-head .tbl-name{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px; color:var(--amber-deep);
+    letter-spacing:1px; text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .ficha-head h2{font-size:30px;}
+  .ficha-head .desc{color:var(--ink-soft); max-width:520px; font-size:15px; margin-top:6px;}
+  .ficha-author{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; color:var(--ink-faint);
+    text-align:right;
+    border-left:1px solid var(--line-soft);
+    padding-left:16px;
+  }
+  .ficha-author b{display:block; color:var(--ink-soft); font-size:12.5px;}
+
+  .ficha-body{padding:26px 32px 34px;}
+  .ficha-body h3{
+    font-size:15px; text-transform:uppercase; letter-spacing:.6px;
+    color:var(--ink-soft); margin:30px 0 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .ficha-body h3::after{content:""; flex:1; height:1px; background:var(--line-soft);}
+  .ficha-body h3:first-of-type{margin-top:4px;}
+
+  pre.code{
+    background:var(--code-bg);
+    color:var(--code-text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.2px;
+    line-height:1.62;
+    padding:18px 20px;
+    border-radius:8px;
+    overflow-x:auto;
+    margin:0;
+  }
+  pre.code .kw{color:var(--code-key); font-weight:600;}
+  pre.code .str{color:var(--code-str);}
+  pre.code .com{color:var(--code-com); font-style:italic;}
+
+  table.cols{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+    margin-top:4px;
+  }
+  table.cols th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px; text-transform:uppercase; letter-spacing:.5px;
+    color:var(--ink-faint);
+    padding:6px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  table.cols td{
+    padding:9px 10px;
+    border-bottom:1px solid var(--line-soft);
+    vertical-align:top;
+  }
+  table.cols td.col-name{font-family:'IBM Plex Mono', monospace; font-weight:600; color:var(--ink);}
+  .badge{
+    display:inline-block; font-size:10px; font-weight:700;
+    padding:1px 6px; border-radius:3px; letter-spacing:.5px;
+    margin-right:4px;
+  }
+  .badge.pk{background:var(--amber); color:#fff;}
+  .badge.fk{background:var(--ink-soft); color:#fff;}
+  .badge.nn{background:var(--line); color:var(--ink);}
+  .badge.uq{background:var(--rust); color:#fff;}
+
+  .cmd{
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .cmd-head{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 16px;
+    background:var(--paper-deep);
+    border-bottom:1px solid var(--line);
+  }
+  .cmd-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; font-weight:700; letter-spacing:.5px;
+    padding:2px 8px; border-radius:4px; color:#fff;
+  }
+  .cmd-tag.insert{background:#4C7A5D;}
+  .cmd-tag.select{background:#3E6E8C;}
+  .cmd-tag.update{background:var(--amber-deep);}
+  .cmd-tag.delete{background:var(--rust);}
+  .cmd-tag.alter{background:#6C5B9C;}
+  .cmd-tag.other{background:var(--ink-soft);}
+  .cmd-title{font-size:13.5px; font-weight:600; color:var(--ink);}
+  .cmd-body{padding:16px;}
+  .cmd-body pre.code{margin-bottom:10px;}
+  .cmd-explain{color:var(--ink-soft); font-size:14.5px; margin:0;}
+  .cmd-explain b{color:var(--ink);}
+  .warn{
+    display:inline-block; margin-top:8px;
+    font-size:12.5px; color:var(--rust);
+    background:rgba(181,72,47,0.08);
+    border:1px solid rgba(181,72,47,0.3);
+    padding:4px 10px; border-radius:6px;
+  }
+
+  footer{
+    padding:48px 0 60px;
+    border-top:2px solid var(--ink);
+    background:var(--paper-deep);
+  }
+  footer .grid{display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px;}
+  footer h4{font-size:16px;}
+  footer .credits{font-size:13.5px; color:var(--ink-soft); line-height:1.8;}
+  footer .fine{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-faint); margin-top:24px;}
+
+  /* ---------- FALA (nota do autor) ---------- */
+  .fala{
+    margin:22px 32px 0;
+    background:#F4E9CB;
+    border:1px solid #D9C08F;
+    border-radius:3px;
+    padding:16px 20px 14px 44px;
+    position:relative;
+    transform:rotate(-0.5deg);
+    box-shadow:0 3px 8px -4px rgba(27,59,50,0.3);
+  }
+  .fica-2 .fala, .ficha-section:nth-of-type(even) .fala{transform:rotate(0.5deg);}
+  .fala::before{
+    content:"“";
+    position:absolute; left:10px; top:-6px;
+    font-family:'Zilla Slab', serif;
+    font-size:52px;
+    color:#C98A2C;
+    opacity:.55;
+    line-height:1;
+  }
+  .fala p{
+    margin:0;
+    font-family:'Zilla Slab', serif;
+    font-style:italic;
+    font-size:15.5px;
+    color:#4A3A1E;
+    line-height:1.5;
+  }
+  .fala-sign{
+    display:block;
+    margin-top:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-style:normal;
+    font-size:11.5px;
+    letter-spacing:.4px;
+    color:#8A6C33;
+    text-align:right;
+  }
+  .fala-sign::before{content:"— ";}
+
+  /* ---------- back to top ---------- */
+  #topBtn{
+    position:fixed; right:22px; bottom:22px;
+    width:44px; height:44px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:18px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow);
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:60;
+  }
+  #topBtn.show{opacity:1; pointer-events:auto;}
+  #topBtn:hover{transform:translateY(-2px);}
+
+  .tabbar a.active{color:var(--ink); font-weight:600;}
+  .tabbar a.active::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:var(--amber);
+  }
+
+  @media (max-width:860px){
+    .intro .grid{grid-template-columns:1fr;}
+    .ficha-author{text-align:left; border-left:none; padding-left:0; border-top:1px solid var(--line-soft); padding-top:10px;}
+    .stamp{display:none;}
+    .fala{margin:18px 18px 0; padding-left:36px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="stamp"><span class="big">GRUPO 3</span><span>Banco de<br>Dados · Tema 5</span></div>
+  <div class="wrap">
+    <span class="kicker"><span class="dot"></span>Trabalho de Banco de Dados</span>
+    <h1>A ficha completa do <em>clinicaVeterinaria</em></h1>
+    <p class="lede">Este é o esquema que construímos para organizar o dia a dia de uma clínica veterinária: quem são os tutores, quais bichinhos eles trazem, quem atende, o que foi prescrito e quais exames e vacinas cada animal já tomou. Abaixo está o diagrama, cada tabela e o porquê de cada comando SQL que escrevemos.</p>
+    <div class="meta-row">
+      <div class="meta-pill"><b>8</b><span>tabelas</span></div>
+      <div class="meta-pill"><b>4</b><span>chaves estrangeiras declaradas</span></div>
+      <div class="meta-pill"><b>1</b><span>restrição CHECK</span></div>
+      <div class="meta-pill"><b>MySQL</b><span>SGBD utilizado</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar">
+  <div class="wrap">
+    <a href="#sobre">sobre</a>
+    <a href="#diagrama">diagrama</a>
+    <a href="#tutor">tutor</a>
+    <a href="#veterinario">veterinario</a>
+    <a href="#animal">animal</a>
+    <a href="#consulta">consulta</a>
+    <a href="#medicamento">medicamento</a>
+    <a href="#prescricao">prescricao</a>
+    <a href="#exames">exames</a>
+    <a href="#vacinas">vacinas</a>
+  </div>
+</nav>
+
+<section id="sobre" class="intro">
+  <div class="wrap grid">
+    <div>
+      <h2>Sobre o banco</h2>
+      <p>A ideia por trás do <b>clinicaVeterinaria</b> foi simples: modelar o fluxo real de uma clínica. Um tutor cadastra seus animais, os animais passam por consultas com um veterinário, cada consulta pode gerar prescrições de medicamentos, e por fora disso os animais também acumulam um histórico de exames e vacinas ao longo da vida.</p>
+      <p>O grupo dividiu o desenvolvimento em partes: a base de <code>tutor</code> e <code>veterinario</code> foi criada primeiro, depois vieram <code>animal</code> e <code>consulta</code>, na sequência <code>medicamento</code> e <code>prescricao</code>, e por fim <code>exames</code> e <code>vacinas</code>. Cada seção abaixo mostra o <code>CREATE TABLE</code> daquela tabela e, logo depois, todo comando que rodamos nela — inserções, consultas, atualizações e exclusões — explicado com nossas palavras.</p>
+    </div>
+    <div class="side-note">
+      <b>Um detalhe que vale destacar:</b> nem toda ligação lógica do banco virou uma <code>FOREIGN KEY</code> de verdade. As tabelas <code>animal → tutor</code>, <code>consulta → animal</code>, <code>consulta → veterinario</code> e <code>prescricao → medicamento</code> têm a chave estrangeira declarada no <code>CREATE TABLE</code>. Já <code>exames</code> e <code>vacinas</code> guardam o <code>id_consulta</code> e o <code>id_animal</code> só por convenção de nome, sem constraint. No diagrama, essas ligações aparecem em linha tracejada.
+    </div>
+  </div>
+</section>
+
+<section id="diagrama" class="diagram-section">
+  <div class="wrap">
+    <h2>Diagrama entidade-relacionamento</h2>
+    <p style="color:var(--ink-soft); max-width:720px; margin-top:0;">Redesenhamos o modelo do MySQL Workbench aqui para ficar legível na apresentação. As linhas cheias marcam relações com <code>FOREIGN KEY</code> declarada; as tracejadas marcam relações que existem na lógica do sistema, mas que o script não amarrou com constraint.</p>
+
+    <div class="diagram-frame">
+<svg viewBox="0 0 1300 900" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1B3B32"/>
+    </marker>
+    <marker id="arrowRust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B5482F"/>
+    </marker>
+  </defs>
+
+  <path d="M 155 180 L 155 240" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="163" y="215" font-size="11" fill="#3F5A50">1:N</text>
+
+  <path d="M 270 300 L 540 300" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="380" y="293" font-size="11" fill="#3F5A50">1:N</text>
+
+  <path d="M 1030 130 L 780 180 L 780 240" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="880" y="168" font-size="11" fill="#3F5A50">1:N (nulo se apagado)</text>
+
+  <path d="M 220 240 L 220 210 L 1145 210 L 1145 240" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="640" y="203" font-size="11" fill="#3F5A50">1:N</text>
+
+  <path d="M 600 460 L 220 460 L 220 520" stroke="#B5482F" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#arrowRust)"/>
+  <text x="330" y="453" font-size="11" fill="#B5482F">sem FK (implícita)</text>
+
+  <path d="M 655 460 L 655 520" stroke="#B5482F" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#arrowRust)"/>
+
+  <path d="M 270 610 L 540 610" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="330" y="603" font-size="11" fill="#3F5A50">1:N</text>
+
+  <g>
+    <rect x="40" y="40" width="230" height="140" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="40" y="40" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="40" y="58" width="230" height="16" fill="#1B3B32"/>
+    <text x="56" y="62" font-size="13.5" fill="#fff" font-weight="700">tutor</text>
+    <text x="56" y="92" font-size="12" fill="#C98A2C" font-weight="700">PK  id_tutor</text>
+    <text x="56" y="112" font-size="12" fill="#1B3B32">nome</text>
+    <text x="56" y="132" font-size="12" fill="#1B3B32">telefone</text>
+    <text x="56" y="152" font-size="12" fill="#1B3B32">email (unique)</text>
+  </g>
+
+  <g>
+    <rect x="1030" y="40" width="230" height="110" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="1030" y="40" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="1030" y="58" width="230" height="16" fill="#1B3B32"/>
+    <text x="1046" y="62" font-size="13.5" fill="#fff" font-weight="700">veterinario</text>
+    <text x="1046" y="92" font-size="12" fill="#C98A2C" font-weight="700">PK  id_veterinario</text>
+    <text x="1046" y="112" font-size="12" fill="#1B3B32">nome</text>
+    <text x="1046" y="132" font-size="12" fill="#1B3B32">especialidade</text>
+  </g>
+  <text x="1046" y="148" font-size="12" fill="#1B3B32">crmv (unique)</text>
+
+  <g>
+    <rect x="40" y="240" width="230" height="188" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="40" y="240" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="40" y="258" width="230" height="16" fill="#1B3B32"/>
+    <text x="56" y="262" font-size="13.5" fill="#fff" font-weight="700">animal</text>
+    <text x="56" y="292" font-size="12" fill="#C98A2C" font-weight="700">PK  id_animal</text>
+    <text x="56" y="312" font-size="12" fill="#3F5A50" font-weight="700">FK  id_tutor</text>
+    <text x="56" y="332" font-size="12" fill="#1B3B32">nome</text>
+    <text x="56" y="352" font-size="12" fill="#1B3B32">especie</text>
+    <text x="56" y="372" font-size="12" fill="#1B3B32">data_nascimento</text>
+    <text x="56" y="392" font-size="12" fill="#1B3B32">sexo (via ALTER)</text>
+  </g>
+
+  <g>
+    <rect x="540" y="240" width="240" height="164" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="540" y="240" width="240" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="540" y="258" width="240" height="16" fill="#1B3B32"/>
+    <text x="556" y="262" font-size="13.5" fill="#fff" font-weight="700">consulta</text>
+    <text x="556" y="292" font-size="12" fill="#C98A2C" font-weight="700">PK  id_consulta</text>
+    <text x="556" y="312" font-size="12" fill="#3F5A50" font-weight="700">FK  id_animal</text>
+    <text x="556" y="332" font-size="12" fill="#3F5A50" font-weight="700">FK  id_veterinario (nulo)</text>
+    <text x="556" y="352" font-size="12" fill="#1B3B32">data_hora</text>
+    <text x="556" y="372" font-size="12" fill="#1B3B32">status (CHECK)</text>
+  </g>
+
+  <g>
+    <rect x="1030" y="240" width="230" height="188" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="1030" y="240" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="1030" y="258" width="230" height="16" fill="#1B3B32"/>
+    <text x="1046" y="262" font-size="13.5" fill="#fff" font-weight="700">vacinas</text>
+    <text x="1046" y="292" font-size="12" fill="#C98A2C" font-weight="700">PK  id_vacina</text>
+    <text x="1046" y="312" font-size="12" fill="#B5482F" font-weight="700">id_animal (sem FK)</text>
+    <text x="1046" y="332" font-size="12" fill="#1B3B32">nome_vacina</text>
+    <text x="1046" y="352" font-size="12" fill="#1B3B32">data_aplicacao</text>
+    <text x="1046" y="372" font-size="12" fill="#1B3B32">data_proxima_dose</text>
+    <text x="1046" y="392" font-size="12" fill="#1B3B32">observacoes</text>
+  </g>
+
+  <g>
+    <rect x="40" y="520" width="230" height="164" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="40" y="520" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="40" y="538" width="230" height="16" fill="#1B3B32"/>
+    <text x="56" y="542" font-size="13.5" fill="#fff" font-weight="700">exames</text>
+    <text x="56" y="572" font-size="12" fill="#C98A2C" font-weight="700">PK  id_exame</text>
+    <text x="56" y="592" font-size="12" fill="#B5482F" font-weight="700">id_consulta (sem FK)</text>
+    <text x="56" y="612" font-size="12" fill="#1B3B32">tipo_exame</text>
+    <text x="56" y="632" font-size="12" fill="#1B3B32">resultado</text>
+    <text x="56" y="652" font-size="12" fill="#1B3B32">data_exame</text>
+  </g>
+
+  <g>
+    <rect x="40" y="734" width="230" height="116" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="40" y="734" width="230" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="40" y="752" width="230" height="16" fill="#1B3B32"/>
+    <text x="56" y="756" font-size="13.5" fill="#fff" font-weight="700">medicamento</text>
+    <text x="56" y="786" font-size="12" fill="#C98A2C" font-weight="700">PK  id_medicamento</text>
+    <text x="56" y="806" font-size="12" fill="#1B3B32">nome</text>
+    <text x="56" y="826" font-size="12" fill="#1B3B32">fabricante</text>
+  </g>
+  <path d="M 270 792 L 540 792 L 540 700" stroke="#1B3B32" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="330" y="785" font-size="11" fill="#3F5A50">1:N</text>
+
+  <g>
+    <rect x="540" y="520" width="240" height="188" rx="8" fill="#F8FAF4" stroke="#1B3B32" stroke-width="1.5"/>
+    <rect x="540" y="520" width="240" height="34" rx="8" fill="#1B3B32"/>
+    <rect x="540" y="538" width="240" height="16" fill="#1B3B32"/>
+    <text x="556" y="542" font-size="13.5" fill="#fff" font-weight="700">prescricao</text>
+    <text x="556" y="572" font-size="12" fill="#C98A2C" font-weight="700">PK  id_prescricao</text>
+    <text x="556" y="592" font-size="12" fill="#B5482F" font-weight="700">id_consulta (sem FK)</text>
+    <text x="556" y="612" font-size="12" fill="#3F5A50" font-weight="700">FK  id_medicamento</text>
+    <text x="556" y="632" font-size="12" fill="#1B3B32">dosagem</text>
+    <text x="556" y="652" font-size="12" fill="#1B3B32">frequencia</text>
+    <text x="556" y="672" font-size="12" fill="#1B3B32">duracao</text>
+  </g>
+
+</svg>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-line"></span> relação com FOREIGN KEY declarada</div>
+      <div class="legend-item"><span class="legend-line dashed"></span> relação lógica, sem constraint no script</div>
+      <div class="legend-item"><span class="legend-badge pk">PK</span> chave primária</div>
+      <div class="legend-item"><span class="legend-badge fk">FK</span> chave estrangeira</div>
+    </div>
+  </div>
+</section>
+
+<section id="tutor" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 01</div>
+          <h2>tutor</h2>
+          <p class="desc">O ponto de partida do banco. Cada linha aqui é uma pessoa responsável por um ou mais animais — é dela que vem o telefone e o e-mail de contato usados quando a clínica precisa avisar sobre uma consulta.</p>
+        </div>
+        <div class="ficha-author"><b>base do grupo</b>criada no início do script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> tutor (
+	id_tutor <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    nome <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    telefone <span class="kw">VARCHAR</span>(20) <span class="kw">NOT NULL</span>,
+    email <span class="kw">VARCHAR</span>(100) <span class="kw">UNIQUE</span>
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_tutor</td><td>INT</td><td><span class="badge pk">PK</span> gerado automaticamente a cada novo tutor</td></tr>
+          <tr><td class="col-name">nome</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span> obrigatório</td></tr>
+          <tr><td class="col-name">telefone</td><td>VARCHAR(20)</td><td><span class="badge nn">NOT NULL</span> guardado como texto por causa do parêntese e do hífen</td></tr>
+          <tr><td class="col-name">email</td><td>VARCHAR(100)</td><td><span class="badge uq">UNIQUE</span> aceita nulo, mas não permite repetir</td></tr>
+        </table>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Cadastro dos três primeiros tutores</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> tutor (nome, telefone, email)
+<span class="kw">VALUES</span>
+(<span class="str">'Gabriel A'</span>, <span class="str">'(51)99999-1111'</span>, <span class="str">'GabrielA@email.com'</span>),
+(<span class="str">'Pedro A'</span>, <span class="str">'(51)99999-1111'</span>, <span class="str">'PedroA@email.com'</span>),
+(<span class="str">'Lucas A'</span>, <span class="str">'(51)99999-1111'</span>, <span class="str">'LucasA@email.com'</span>);</pre>
+            <p class="cmd-explain">Um único <code>INSERT</code> com várias linhas em <code>VALUES</code>, separadas por vírgula, insere os três tutores de uma vez. O <b>id_tutor</b> não aparece na lista de colunas porque é preenchido sozinho pelo <code>AUTO_INCREMENT</code> — o primeiro tutor cadastrado recebe id 1, o segundo id 2, e assim por diante.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Conferindo o cadastro</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> tutor;</pre>
+            <p class="cmd-explain">Traz todas as colunas e todas as linhas da tabela — usamos essa consulta simples só para conferir se os dados entraram do jeito certo depois de cada operação.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag update">UPDATE</span><span class="cmd-title">Corrigindo um telefone</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">UPDATE</span> tutor
+<span class="kw">SET</span> telefone = <span class="str">'(51)98888-1111'</span>
+<span class="kw">WHERE</span> id_tutor = 1;</pre>
+            <p class="cmd-explain">Atualiza só o campo <b>telefone</b> do tutor de id 1 (Gabriel A). O <code>WHERE</code> aqui não é opcional na prática: sem ele, o <code>UPDATE</code> mudaria o telefone de todos os tutores da tabela para o mesmo valor.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag delete">DELETE</span><span class="cmd-title">Removendo um tutor</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DELETE FROM</span> tutor
+<span class="kw">WHERE</span> id_tutor = 3;</pre>
+            <p class="cmd-explain">Remove o tutor Lucas A (id 3). Como a tabela <b>animal</b> só é criada mais adiante no script, essa exclusão acontece sem nenhum animal vinculado ainda — se tentássemos apagar esse mesmo tutor depois de cadastrar um pet dele, a constraint <code>ON DELETE RESTRICT</code> de <b>animal</b> bloquearia o comando.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="veterinario" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 02</div>
+          <h2>veterinario</h2>
+          <p class="desc">Guarda o profissional que atende os animais. O CRMV é o registro que valida o veterinário perante o conselho, por isso ele não pode se repetir entre duas linhas.</p>
+        </div>
+        <div class="ficha-author"><b>base do grupo</b>criada no início do script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> veterinario (
+	id_veterinario <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    nome <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    especialidade <span class="kw">VARCHAR</span>(60) <span class="kw">NOT NULL</span>,
+    crmv <span class="kw">VARCHAR</span>(20) <span class="kw">NOT NULL UNIQUE</span>
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_veterinario</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">nome</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">especialidade</td><td>VARCHAR(60)</td><td><span class="badge nn">NOT NULL</span> ex.: Clínica Geral, Cirurgia</td></tr>
+          <tr><td class="col-name">crmv</td><td>VARCHAR(20)</td><td><span class="badge nn">NOT NULL</span> <span class="badge uq">UNIQUE</span> não pode repetir nem ficar em branco</td></tr>
+        </table>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Cadastro dos veterinários</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> veterinario (nome, especialidade, crmv)
+<span class="kw">VALUES</span>
+(<span class="str">'Ana Martins'</span>, <span class="str">'Clínica Geral'</span>, <span class="str">'CRMV12345'</span>),
+(<span class="str">'Paulo Oliveira'</span>, <span class="str">'Cirurgia'</span>, <span class="str">'CRMV12346'</span>),
+(<span class="str">'Fernanda Costa'</span>, <span class="str">'Dermatologia'</span>, <span class="str">'CRMV12347'</span>);</pre>
+            <p class="cmd-explain">Cadastra três veterinários com especialidades diferentes, para deixar claro que a clínica atende mais do que consulta geral. Ana Martins fica com id 1, Paulo Oliveira com id 2 e Fernanda Costa com id 3.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Conferindo o cadastro</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> veterinario;</pre>
+            <p class="cmd-explain">Mesma lógica da tabela anterior: lista tudo para checar visualmente os três registros inseridos.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag delete">DELETE</span><span class="cmd-title">Removendo Fernanda Costa</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DELETE FROM</span> veterinario
+<span class="kw">WHERE</span> id_veterinario = 3;</pre>
+            <p class="cmd-explain">Apaga o veterinário de id 3. Igual ao caso do tutor, isso acontece antes de <b>consulta</b> existir, então ainda não há nenhuma consulta amarrada a esse profissional.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag delete">DELETE</span><span class="cmd-title">Removendo Ana Martins (já com consultas)</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DELETE FROM</span> veterinario
+<span class="kw">WHERE</span> id_veterinario = 1;</pre>
+            <p class="cmd-explain">Esse <code>DELETE</code> já roda depois que a tabela <b>consulta</b> existe e tem registros apontando para o veterinário de id 1 (Ana Martins). Como a chave estrangeira de <b>consulta</b> foi criada com <code>ON DELETE SET NULL</code>, o MySQL não bloqueia a exclusão: em vez disso, o campo <b>id_veterinario</b> das consultas dela vira <code>NULL</code> automaticamente. É uma forma de manter o histórico de consulta mesmo depois que o profissional sai da clínica.</p>
+            <span class="warn">efeito colateral: consultas antigas de Ana passam a ficar sem veterinário vinculado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="animal" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 03</div>
+          <h2>animal</h2>
+          <p class="desc">Cada linha é um bichinho e sempre pertence a um tutor. É a tabela mais "central" do banco: consultas, exames e vacinas giram em torno dela.</p>
+        </div>
+        <div class="ficha-author"><b>Gabriel Bandasz</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> animal (
+    id_animal <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    id_tutor <span class="kw">INT NOT NULL</span>,
+    nome <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    especie <span class="kw">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,
+    data_nascimento <span class="kw">DATE NOT NULL</span>,
+   
+    <span class="kw">FOREIGN KEY</span> (id_tutor)
+        <span class="kw">REFERENCES</span> tutor(id_tutor)
+        <span class="kw">ON DELETE RESTRICT</span>
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_animal</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">id_tutor</td><td>INT</td><td><span class="badge fk">FK</span> aponta para tutor.id_tutor · <code>ON DELETE RESTRICT</code></td></tr>
+          <tr><td class="col-name">nome</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">especie</td><td>VARCHAR(50)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">data_nascimento</td><td>DATE</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">sexo</td><td>CHAR(1)</td><td>adicionada depois, opcional</td></tr>
+        </table>
+
+        <p class="cmd-explain" style="margin-top:14px;">O <code>ON DELETE RESTRICT</code> na chave estrangeira é a regra que protege a integridade dos dados: enquanto existir pelo menos um animal com aquele <b>id_tutor</b>, o MySQL não deixa apagar o tutor correspondente. É o oposto do que fizemos em <b>consulta → veterinario</b>.</p>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag alter">ALTER TABLE</span><span class="cmd-title">Adicionando a coluna sexo</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">ALTER TABLE</span> animal
+<span class="kw">ADD COLUMN</span> sexo <span class="kw">CHAR</span>(1);</pre>
+            <p class="cmd-explain">A tabela já tinha sido criada e até já tinha uso planejado, mas o grupo percebeu que faltava registrar o sexo do animal. Em vez de recriar a tabela do zero, usamos <code>ALTER TABLE ... ADD COLUMN</code> para encaixar a coluna nova sem perder nada que já existia — é o comando certo pra quando o modelo evolui depois que o banco já está de pé.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Cadastro de três animais</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> animal
+(id_tutor, nome, especie, data_nascimento, sexo)
+<span class="kw">VALUES</span>
+(1, <span class="str">'Rex'</span>, <span class="str">'Cachorro'</span>, <span class="str">'2020-05-10'</span>, <span class="str">'M'</span>),
+(1, <span class="str">'Mimi'</span>, <span class="str">'Gato'</span>, <span class="str">'2022-03-15'</span>, <span class="str">'F'</span>),
+(2, <span class="str">'Thor'</span>, <span class="str">'Cachorro'</span>, <span class="str">'2019-08-20'</span>, <span class="str">'M'</span>);</pre>
+            <p class="cmd-explain">Rex e Mimi ficam ligados ao tutor de id 1 (Gabriel A, que agora é dono de dois pets), e Thor fica ligado ao tutor de id 2 (Pedro A). Esse insert já usa a coluna <b>sexo</b> criada no passo anterior.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Testando a regra NOT NULL</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> animal
+(id_tutor, nome, especie, data_nascimento)
+<span class="kw">VALUES</span>
+(1, <span class="str">'Bob'</span>, <span class="kw">NULL</span>, <span class="str">'2021-01-01'</span>);</pre>
+            <p class="cmd-explain">Esse comando tenta cadastrar o animal Bob sem informar a espécie. Como a coluna <b>especie</b> foi criada com <code>NOT NULL</code>, o MySQL rejeita a inserção — deixamos esse comando no script de propósito para mostrar que a restrição realmente funciona na prática, e não só na teoria do <code>CREATE TABLE</code>.</p>
+            <span class="warn">gera erro: Column 'especie' cannot be null</span>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Testando a chave estrangeira</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> animal
+(id_tutor, nome, especie, data_nascimento)
+<span class="kw">VALUES</span>
+(999, <span class="str">'Bolt'</span>, <span class="str">'Cachorro'</span>, <span class="str">'2020-01-01'</span>);</pre>
+            <p class="cmd-explain">Aqui o teste é outro: tentamos cadastrar Bolt com <b>id_tutor = 999</b>, um tutor que não existe na tabela <b>tutor</b>. A <code>FOREIGN KEY</code> impede que um animal fique "órfão" apontando para alguém que não está cadastrado, então o MySQL barra o insert.</p>
+            <span class="warn">gera erro: violação de chave estrangeira (tutor 999 não existe)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="consulta" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 04</div>
+          <h2>consulta</h2>
+          <p class="desc">Registra o encontro entre um animal e um veterinário: quando foi, e em que situação está o atendimento (agendada, concluída ou cancelada).</p>
+        </div>
+        <div class="ficha-author"><b>Gabriel Bandasz</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> consulta (
+    id_consulta <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    id_animal <span class="kw">INT NOT NULL</span>,
+    id_veterinario <span class="kw">INT NULL</span>,
+    data_hora <span class="kw">DATETIME NOT NULL</span>,
+    status <span class="kw">VARCHAR</span>(20) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'AGENDADA'</span>,
+
+    <span class="kw">FOREIGN KEY</span> (id_animal)
+        <span class="kw">REFERENCES</span> animal(id_animal)
+        <span class="kw">ON DELETE RESTRICT</span>,
+
+    <span class="kw">FOREIGN KEY</span> (id_veterinario)
+        <span class="kw">REFERENCES</span> veterinario(id_veterinario)
+        <span class="kw">ON DELETE SET NULL</span>,
+
+    <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="str">'AGENDADA'</span>, <span class="str">'CONCLUIDA'</span>, <span class="str">'CANCELADA'</span>))
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_consulta</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">id_animal</td><td>INT</td><td><span class="badge fk">FK</span> → animal.id_animal · <code>ON DELETE RESTRICT</code></td></tr>
+          <tr><td class="col-name">id_veterinario</td><td>INT</td><td><span class="badge fk">FK</span> → veterinario.id_veterinario · aceita nulo · <code>ON DELETE SET NULL</code></td></tr>
+          <tr><td class="col-name">data_hora</td><td>DATETIME</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">status</td><td>VARCHAR(20)</td><td><span class="badge nn">NOT NULL</span> padrão <code>'AGENDADA'</code> · <code>CHECK</code> só aceita 3 valores</td></tr>
+        </table>
+
+        <p class="cmd-explain" style="margin-top:14px;">Duas decisões de projeto ficam claras aqui. A primeira é o <code>DEFAULT 'AGENDADA'</code>: se ninguém informar o status na hora de inserir, a consulta já nasce marcada como agendada. A segunda é o <code>CHECK</code>, que trava o campo <b>status</b> para só aceitar três valores exatos — evita alguém digitar "agendada" com letra minúscula ou "Cancelado" por engano.</p>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Agendando três consultas</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> consulta
+(id_animal, id_veterinario, data_hora, status)
+<span class="kw">VALUES</span>
+(1, 1, <span class="str">'2026-08-18 10:00:00'</span>, <span class="str">'AGENDADA'</span>),
+(2, 1, <span class="str">'2026-08-18 11:00:00'</span>, <span class="str">'CONCLUIDA'</span>),
+(3, 2, <span class="str">'2026-08-19 14:00:00'</span>, <span class="str">'AGENDADA'</span>);</pre>
+            <p class="cmd-explain">Rex (animal 1) e Mimi (animal 2) são atendidos pela Ana Martins (veterinário 1); Thor (animal 3) é atendido pelo Paulo Oliveira (veterinário 2). A consulta da Mimi já entra como <code>CONCLUIDA</code>.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Olhando o histórico de consultas</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> consulta;</pre>
+            <p class="cmd-explain">Essa mesma consulta aparece duas vezes no script: uma logo depois de cadastrar as três consultas, e outra depois de apagar o veterinário Ana Martins. Rodar o <code>SELECT</code> nos dois momentos é o jeito mais direto de comparar o "antes" e o "depois" e ver o <code>id_veterinario</code> virando <code>NULL</code> nas consultas dela.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="medicamento" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 05</div>
+          <h2>medicamento</h2>
+          <p class="desc">Um catálogo simples de remédios que a clínica pode prescrever, com o fabricante de cada um.</p>
+        </div>
+        <div class="ficha-author"><b>Lucas Matheus Matos da Rosa</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE IF NOT EXISTS</span> medicamento (
+    id_medicamento <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    nome <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    fabricante <span class="kw">VARCHAR</span>(100)
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_medicamento</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">nome</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">fabricante</td><td>VARCHAR(100)</td><td>opcional</td></tr>
+        </table>
+
+        <p class="cmd-explain" style="margin-top:14px;">O <code>IF NOT EXISTS</code> depois do <code>CREATE TABLE</code> é uma proteção: se por algum motivo o script rodar duas vezes, o MySQL simplesmente ignora o comando de criação em vez de travar com erro de "tabela já existe".</p>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Cadastrando três medicamentos</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> medicamento (nome, fabricante)
+<span class="kw">VALUES</span>
+(<span class="str">'Amoxicilina'</span>, <span class="str">'Vetnil'</span>),
+(<span class="str">'Meloxicam'</span>, <span class="str">'Ourofino'</span>),
+(<span class="str">'Prednisona'</span>, <span class="str">'Agener'</span>);</pre>
+            <p class="cmd-explain">Cadastra o catálogo base de remédios que vai ser usado nas prescrições logo em seguida.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Conferindo o catálogo</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> medicamento;</pre>
+            <p class="cmd-explain">Lista os três medicamentos cadastrados.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag other">DESCRIBE</span><span class="cmd-title">Inspecionando a estrutura da tabela</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DESCRIBE</span> medicamento;</pre>
+            <p class="cmd-explain">Diferente do <code>SELECT</code>, esse comando não mostra dados — mostra a <b>estrutura</b> da tabela: nome de cada coluna, tipo, se aceita nulo, se é chave, valor padrão. É útil pra conferir rapidinho se a tabela ficou do jeito que o <code>CREATE TABLE</code> pedia.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prescricao" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 06</div>
+          <h2>prescricao</h2>
+          <p class="desc">Liga uma consulta a um medicamento, com a dosagem, a frequência e por quanto tempo o tratamento deve durar.</p>
+        </div>
+        <div class="ficha-author"><b>Lucas Matheus Matos da Rosa</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE IF NOT EXISTS</span> prescricao (
+    id_prescricao <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    id_consulta <span class="kw">INT NOT NULL</span>,
+    id_medicamento <span class="kw">INT NOT NULL</span>,
+    dosagem <span class="kw">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,
+    frequencia <span class="kw">VARCHAR</span>(50),
+    duracao <span class="kw">VARCHAR</span>(50),
+
+    <span class="kw">CONSTRAINT</span> fk_prescricao_medicamento
+        <span class="kw">FOREIGN KEY</span> (id_medicamento)
+        <span class="kw">REFERENCES</span> medicamento(id_medicamento)
+        <span class="kw">ON DELETE RESTRICT</span>
+        <span class="kw">ON UPDATE CASCADE</span>
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_prescricao</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">id_consulta</td><td>INT</td><td><span class="badge nn">NOT NULL</span>, mas sem <code>FOREIGN KEY</code> declarada</td></tr>
+          <tr><td class="col-name">id_medicamento</td><td>INT</td><td><span class="badge fk">FK</span> → medicamento.id_medicamento</td></tr>
+          <tr><td class="col-name">dosagem</td><td>VARCHAR(50)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">frequencia</td><td>VARCHAR(50)</td><td>opcional</td></tr>
+          <tr><td class="col-name">duracao</td><td>VARCHAR(50)</td><td>opcional</td></tr>
+        </table>
+
+        <p class="cmd-explain" style="margin-top:14px;">Essa é a única chave estrangeira do script que dá nome explícito à constraint (<code>CONSTRAINT fk_prescricao_medicamento</code>) e que usa <code>ON UPDATE CASCADE</code>: se o <b>id_medicamento</b> de um remédio mudasse na tabela <b>medicamento</b>, o MySQL atualizaria automaticamente todas as prescrições que apontam pra ele. Já o <b>id_consulta</b> é <code>NOT NULL</code>, mas não tem <code>FOREIGN KEY</code> — o banco confia que o valor vai ser um id de consulta válido, mas não obriga isso por constraint.</p>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Prescrevendo remédios</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> prescricao
+(id_consulta, id_medicamento, dosagem, frequencia, duracao)
+<span class="kw">VALUES</span>
+(1, 1, <span class="str">'1 comprimido'</span>, <span class="str">'12 em 12 horas'</span>, <span class="str">'7 dias'</span>),
+(1, 2, <span class="str">'Meio comprimido'</span>, <span class="str">'24 em 24 horas'</span>, <span class="str">'5 dias'</span>),
+(2, 3, <span class="str">'1 comprimido'</span>, <span class="str">'12 em 12 horas'</span>, <span class="str">'3 dias'</span>);</pre>
+            <p class="cmd-explain">A consulta 1 (Rex) recebe duas prescrições — Amoxicilina e Meloxicam ao mesmo tempo — e a consulta 2 (Mimi) recebe Prednisona. Isso mostra que uma consulta pode gerar mais de uma prescrição.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Conferindo as prescrições</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> prescricao;</pre>
+            <p class="cmd-explain">Mostra as prescrições cruas, com o <b>id_medicamento</b> ainda como número — sem nome do remédio junto.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag other">DESCRIBE</span><span class="cmd-title">Estrutura da tabela</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DESCRIBE</span> prescricao;</pre>
+            <p class="cmd-explain">Mesma ideia do <code>DESCRIBE medicamento</code>: mostra colunas, tipos e chaves da tabela.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag other">SHOW CREATE TABLE</span><span class="cmd-title">Vendo o DDL completo</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SHOW CREATE TABLE</span> prescricao;</pre>
+            <p class="cmd-explain">Enquanto o <code>DESCRIBE</code> resume a estrutura em formato de tabela, o <code>SHOW CREATE TABLE</code> devolve o comando <code>CREATE TABLE</code> exato que o MySQL usaria para recriar essa tabela do zero — incluindo o nome da constraint da chave estrangeira, o <code>ENGINE</code> e o charset. Foi útil pra confirmar que a constraint <code>fk_prescricao_medicamento</code> realmente ficou registrada.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + JOIN</span><span class="cmd-title">Juntando prescrição com o nome do medicamento</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span>
+    p.id_prescricao,
+    p.id_consulta,
+    m.nome <span class="kw">AS</span> medicamento,
+    m.fabricante,
+    p.dosagem,
+    p.frequencia,
+    p.duracao
+<span class="kw">FROM</span> prescricao p
+<span class="kw">INNER JOIN</span> medicamento m
+    <span class="kw">ON</span> p.id_medicamento = m.id_medicamento;</pre>
+            <p class="cmd-explain">Esse é o comando mais elaborado da tabela. O <code>INNER JOIN</code> cruza cada linha de <b>prescricao</b> com a linha correspondente de <b>medicamento</b> usando o <b>id_medicamento</b> como ponte, trazendo o nome e o fabricante do remédio junto com a dosagem — em vez de mostrar só um número de id, o resultado já vem legível, pronto pra imprimir numa receita de verdade. Os apelidos <code>p</code> e <code>m</code> são só pra encurtar a escrita das colunas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="exames" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 07</div>
+          <h2>exames</h2>
+          <p class="desc">Histórico de exames feitos em cada consulta, com o tipo de exame, o resultado em texto livre e a data em que foi feito.</p>
+        </div>
+        <div class="ficha-author"><b>Pedro Flores</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> exames (
+    id_exame <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    id_consulta <span class="kw">INT NOT NULL</span>,
+    tipo_exame <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    resultado <span class="kw">TEXT</span>,
+    data_exame <span class="kw">DATE NOT NULL</span>
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_exame</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">id_consulta</td><td>INT</td><td><span class="badge nn">NOT NULL</span>, sem <code>FOREIGN KEY</code> declarada</td></tr>
+          <tr><td class="col-name">tipo_exame</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">resultado</td><td>TEXT</td><td>opcional, texto longo</td></tr>
+          <tr><td class="col-name">data_exame</td><td>DATE</td><td><span class="badge nn">NOT NULL</span></td></tr>
+        </table>
+
+        <p class="cmd-explain" style="margin-top:14px;">O tipo <code>TEXT</code> em <b>resultado</b> foi escolhido de propósito: um laudo de ultrassom ou hemograma pode ter várias frases, e um <code>VARCHAR</code> comum ficaria curto demais.</p>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Registrando cinco exames</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> exames
+(id_consulta, tipo_exame, resultado, data_exame)
+<span class="kw">VALUES</span>
+(1, <span class="str">'Hemograma'</span>, <span class="str">'Resultados dentro dos valores normais'</span>, <span class="str">'2026-05-10'</span>),
+(2, <span class="str">'Ultrassonografia abdominal'</span>, <span class="str">'Presença de pequena alteração abdominal'</span>, <span class="str">'2026-05-15'</span>),
+(3, <span class="str">'Raio-X'</span>, <span class="str">'Sem alterações ósseas identificadas'</span>, <span class="str">'2026-05-20'</span>),
+(4, <span class="str">'Exame de urina'</span>, <span class="str">'Sem sinais de infecção'</span>, <span class="str">'2026-06-02'</span>),
+(5, <span class="str">'Exame de sangue'</span>, <span class="str">'Leve alteração nos níveis de glicose'</span>, <span class="str">'2026-06-10'</span>);</pre>
+            <p class="cmd-explain">Cinco tipos de exame diferentes, cada um com o resultado já descrito e a data em que foi realizado.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Listando todos os exames</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> exames;</pre>
+            <p class="cmd-explain">Consulta geral, sem filtro, pra ver a tabela inteira.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + WHERE</span><span class="cmd-title">Filtrando por tipo de exame</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> *
+<span class="kw">FROM</span> exames
+<span class="kw">WHERE</span> tipo_exame = <span class="str">'Hemograma'</span>;</pre>
+            <p class="cmd-explain">O <code>WHERE</code> filtra e devolve só as linhas em que <b>tipo_exame</b> é exatamente igual a <code>'Hemograma'</code>.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + WHERE</span><span class="cmd-title">Filtrando por data</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> *
+<span class="kw">FROM</span> exames
+<span class="kw">WHERE</span> data_exame >= <span class="str">'2026-06-01'</span>;</pre>
+            <p class="cmd-explain">Aqui o operador é <code>>=</code>, então traz todo exame feito a partir de 1º de junho de 2026 — útil pra puxar só os exames mais recentes sem precisar olhar a tabela toda.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag update">UPDATE</span><span class="cmd-title">Reescrevendo um resultado</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">UPDATE</span> exames
+<span class="kw">SET</span> resultado = <span class="str">'Resultados normais após avaliação veterinária'</span>
+<span class="kw">WHERE</span> id_exame = 1;</pre>
+            <p class="cmd-explain">Troca o texto do resultado do exame de id 1, simulando o veterinário revisando e complementando o laudo depois de analisar o hemograma com calma.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + COUNT</span><span class="cmd-title">Contando o total de exames</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT COUNT</span>(*) <span class="kw">AS</span> total_exames
+<span class="kw">FROM</span> exames;</pre>
+            <p class="cmd-explain"><code>COUNT(*)</code> não devolve as linhas em si, devolve <b>quantas</b> linhas existem — nesse caso, quantos exames estão cadastrados no total. O <code>AS total_exames</code> só dá um nome mais legível pra essa coluna de resultado.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + GROUP BY</span><span class="cmd-title">Agrupando exames por tipo</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> tipo_exame, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> quantidade
+<span class="kw">FROM</span> exames
+<span class="kw">GROUP BY</span> tipo_exame;</pre>
+            <p class="cmd-explain">O <code>GROUP BY</code> junta as linhas que têm o mesmo <b>tipo_exame</b> em um único grupo, e o <code>COUNT(*)</code> conta quantas linhas caíram em cada grupo. O resultado é uma espécie de mini relatório: quantos hemogramas, quantos raio-X, etc. Como cada tipo de exame aparece só uma vez nos dados de teste, cada grupo aqui tem exatamente 1 — mas é o mesmo comando que a clínica usaria com uma base cheia de exames repetidos.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag delete">DELETE</span><span class="cmd-title">Removendo um exame</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DELETE FROM</span> exames
+<span class="kw">WHERE</span> id_exame = 5;</pre>
+            <p class="cmd-explain">Apaga o exame de sangue de id 5. Como não existe <code>FOREIGN KEY</code> apontando pra <b>exames</b>, essa exclusão não depende de nenhuma outra tabela.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vacinas" class="ficha-section">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-head">
+        <div>
+          <div class="tbl-name">tabela · 08</div>
+          <h2>vacinas</h2>
+          <p class="desc">Fecha o esquema com o cartão de vacinação de cada animal: qual vacina, quando foi aplicada e quando é a próxima dose.</p>
+        </div>
+        <div class="ficha-author"><b>Pedro Flores</b>trecho assinado no script</div>
+      </div>
+
+      <div class="ficha-body">
+        <h3>Criação da tabela</h3>
+        <pre class="code"><span class="kw">CREATE TABLE</span> vacinas (
+    id_vacina <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    id_animal <span class="kw">INT NOT NULL</span>,
+    nome_vacina <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    data_aplicacao <span class="kw">DATE NOT NULL</span>,
+    data_proxima_dose <span class="kw">DATE</span>,
+    observacoes <span class="kw">VARCHAR</span>(255)
+);</pre>
+
+        <table class="cols">
+          <tr><th>coluna</th><th>tipo</th><th>regras</th></tr>
+          <tr><td class="col-name">id_vacina</td><td>INT</td><td><span class="badge pk">PK</span> autoincremento</td></tr>
+          <tr><td class="col-name">id_animal</td><td>INT</td><td><span class="badge nn">NOT NULL</span>, sem <code>FOREIGN KEY</code> declarada</td></tr>
+          <tr><td class="col-name">nome_vacina</td><td>VARCHAR(100)</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">data_aplicacao</td><td>DATE</td><td><span class="badge nn">NOT NULL</span></td></tr>
+          <tr><td class="col-name">data_proxima_dose</td><td>DATE</td><td>opcional — nem toda vacina tem reforço</td></tr>
+          <tr><td class="col-name">observacoes</td><td>VARCHAR(255)</td><td>opcional</td></tr>
+        </table>
+
+        <h3>Comandos executados</h3>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag insert">INSERT</span><span class="cmd-title">Registrando cinco aplicações</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">INSERT INTO</span> vacinas
+(id_animal, nome_vacina, data_aplicacao, data_proxima_dose, observacoes)
+<span class="kw">VALUES</span>
+(1, <span class="str">'V10'</span>, <span class="str">'2026-01-15'</span>, <span class="str">'2027-01-15'</span>, <span class="str">'Primeira dose anual'</span>),
+(2, <span class="str">'Antirrábica'</span>, <span class="str">'2026-02-20'</span>, <span class="str">'2027-02-20'</span>, <span class="str">'Aplicação anual'</span>),
+(3, <span class="str">'V4 Felina'</span>, <span class="str">'2026-03-10'</span>, <span class="str">'2027-03-10'</span>, <span class="str">'Dose de reforço'</span>),
+(1, <span class="str">'Antirrábica'</span>, <span class="str">'2026-04-05'</span>, <span class="str">'2027-04-05'</span>, <span class="str">'Animal saudável'</span>),
+(4, <span class="str">'V8'</span>, <span class="str">'2026-05-12'</span>, <span class="str">'2027-05-12'</span>, <span class="str">'Vacinação anual'</span>);</pre>
+            <p class="cmd-explain">Repare que o animal de id 1 (Rex) aparece duas vezes — tomou a V10 e depois a Antirrábica —, mostrando que um mesmo animal acumula várias vacinas ao longo do tempo.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT</span><span class="cmd-title">Listando todas as vacinas</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> vacinas;</pre>
+            <p class="cmd-explain">Consulta geral pra ver a tabela completa.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + WHERE</span><span class="cmd-title">Filtrando por nome da vacina</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> *
+<span class="kw">FROM</span> vacinas
+<span class="kw">WHERE</span> nome_vacina = <span class="str">'Antirrábica'</span>;</pre>
+            <p class="cmd-explain">Traz só as doses de antirrábica aplicadas, útil pra clínica acompanhar essa vacina específica em todos os animais.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + WHERE</span><span class="cmd-title">Filtrando por animal</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> *
+<span class="kw">FROM</span> vacinas
+<span class="kw">WHERE</span> id_animal = 1;</pre>
+            <p class="cmd-explain">Aqui o filtro é pelo animal: mostra o cartão de vacinação completo do Rex, as duas doses que ele já tomou.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag update">UPDATE</span><span class="cmd-title">Atualizando uma observação</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">UPDATE</span> vacinas
+<span class="kw">SET</span> observacoes = <span class="str">'Reforço anual realizado com sucesso'</span>
+<span class="kw">WHERE</span> id_vacina = 1;</pre>
+            <p class="cmd-explain">Atualiza só o campo de observações da primeira vacina cadastrada.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + COUNT</span><span class="cmd-title">Contando o total de vacinas</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT COUNT</span>(*) <span class="kw">AS</span> total_vacinas
+<span class="kw">FROM</span> vacinas;</pre>
+            <p class="cmd-explain">Mesma lógica do <code>COUNT</code> usado em <b>exames</b>: devolve quantas linhas (doses aplicadas) existem no total.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag select">SELECT + GROUP BY</span><span class="cmd-title">Agrupando por nome da vacina</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">SELECT</span> nome_vacina, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> quantidade
+<span class="kw">FROM</span> vacinas
+<span class="kw">GROUP BY</span> nome_vacina;</pre>
+            <p class="cmd-explain">Agrupa as doses pelo nome da vacina. Como a Antirrábica aparece duas vezes nos dados (uma pro Rex, outra pra Mimi), esse é o único grupo que fecha com <b>quantidade = 2</b> — os outros ficam com 1.</p>
+          </div>
+        </div>
+
+        <div class="cmd">
+          <div class="cmd-head"><span class="cmd-tag delete">DELETE</span><span class="cmd-title">Removendo um registro de vacina</span></div>
+          <div class="cmd-body">
+            <pre class="code"><span class="kw">DELETE FROM</span> vacinas
+<span class="kw">WHERE</span> id_vacina = 5;</pre>
+            <p class="cmd-explain">Apaga a última vacina cadastrada (a V8 do animal 4), fechando o script com uma exclusão simples, sem nenhuma outra tabela dependendo dela.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h4>clinicaVeterinaria</h4>
+        <p class="credits">Trabalho de Banco de Dados — Grupo 3, Tema 5.<br>
+        Partes assinadas no script por Gabriel Bandasz (animal, consulta), Lucas Matheus Matos da Rosa (medicamento, prescricao) e Pedro Flores (exames, vacinas), além da base inicial de tutor e veterinario.</p>
+      </div>
+      <div>
+        <h4>Arquivos do projeto</h4>
+        <p class="credits">clinicaVeterinaria.sql — script completo<br>Grupo3_Tema5.mwb — modelo no MySQL Workbench</p>
+      </div>
+    </div>
+    <div class="fine">clinicaVeterinaria · 8 tabelas · MySQL</div>
+  </div>
+</footer>
+
+</body>
+</html>
