@@ -414,6 +414,68 @@
     .stamp{display:none;}
     .fala{margin:18px 18px 0; padding-left:36px;}
   }
+
+/* ═══ ACABAMENTO VISUAL ═══ */
+:root{--teal:#2F8F83;--teal-soft:#D6EBE6;--shadow-lg:0 2px 4px rgba(27,59,50,.05),0 28px 56px -28px rgba(27,59,50,.45);--radius:18px}
+::selection{background:var(--amber);color:#fff}
+body{background:radial-gradient(900px 500px at 100% 0%,rgba(47,143,131,.14),transparent 60%),
+  radial-gradient(800px 500px at 0% 30%,rgba(201,138,44,.10),transparent 60%),var(--paper);-webkit-font-smoothing:antialiased}
+body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%231B3B32' fill-opacity='.055' transform='rotate(-18 60 60)'%3E%3Cellipse cx='60' cy='74' rx='17' ry='14'/%3E%3Ccircle cx='38' cy='52' r='7'/%3E%3Ccircle cx='54' cy='40' r='7.5'/%3E%3Ccircle cx='72' cy='40' r='7.5'/%3E%3Ccircle cx='86' cy='52' r='7'/%3E%3C/g%3E%3C/svg%3E");background-size:120px 120px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 900px);mask-image:linear-gradient(180deg,#000 0,transparent 900px)}
+h1,h2,h3,h4{letter-spacing:-.01em}
+/* rótulos sem caixa-alta espaçada */
+.kicker,.ficha-head .tbl-name,table.cols th{text-transform:none;letter-spacing:.2px}
+/* hero */
+.hero{border-bottom:0;padding:84px 0 64px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent)}
+.hero h1{font-size:clamp(38px,6vw,70px);letter-spacing:-.025em}
+.hero h1 em{color:var(--teal);background:linear-gradient(transparent 70%,rgba(201,138,44,.3) 70%);padding:0 .06em}
+.kicker{font-size:13px;box-shadow:0 4px 12px -6px rgba(27,59,50,.3)}
+.kicker .dot{background:var(--teal);box-shadow:0 0 0 4px rgba(47,143,131,.2)}
+.stamp{border-width:2px;border-style:dashed;background:rgba(248,250,244,.7);backdrop-filter:blur(4px);box-shadow:0 14px 30px -16px rgba(181,72,47,.5)}
+.meta-pill{border-radius:16px;padding:14px 20px;box-shadow:var(--shadow);border-color:rgba(27,59,50,.1);transition:transform .2s}
+.meta-pill:hover{transform:translateY(-3px)}
+.meta-pill b{font-size:28px;color:var(--teal)}
+/* menu */
+.tabbar{background:rgba(234,240,235,.82);backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid var(--line)}
+.tabbar .wrap{gap:6px;padding-top:9px;padding-bottom:9px}
+.tabbar a{border:0;border-radius:999px;padding:8px 16px;font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;font-weight:500;transition:background .2s,color .2s}
+.tabbar a:hover{background:rgba(27,59,50,.07)}
+.tabbar a:hover::after,.tabbar a.active::after{display:none}
+.tabbar a.active{background:var(--ink);color:var(--paper);font-weight:600}
+/* intro */
+.intro h2,.diagram-section h2{font-size:clamp(28px,3.6vw,38px)}
+.side-note{border-radius:var(--radius);box-shadow:var(--shadow);border-left:5px solid var(--amber)}
+/* fichas */
+.ficha{border-radius:24px;border-color:rgba(27,59,50,.12);box-shadow:var(--shadow-lg)}
+.ficha::before{display:none}
+.ficha-head{border-bottom:1px solid var(--line-soft);padding:36px 36px 26px;
+  background:linear-gradient(120deg,var(--teal-soft),rgba(248,250,244,0) 65%)}
+.ficha-head .tbl-name{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 12px;border-radius:999px;font-size:12.5px;margin-bottom:10px}
+.ficha-head h2{font-size:clamp(30px,4vw,40px)}
+.ficha-body{padding-left:36px;padding-right:36px}
+.ficha-author{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:10px 16px;text-align:left}
+/* código e tabelas */
+pre.code{border-radius:14px;background:linear-gradient(160deg,#1c3128,#13211b);border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+table.cols{border-collapse:separate;border-spacing:0;border:1px solid var(--line-soft);border-radius:14px;overflow:hidden}
+table.cols th{background:var(--paper-deep);font-size:12.5px;padding:10px 14px}
+table.cols td{padding:11px 14px}
+table.cols tr:nth-child(even) td{background:rgba(220,230,222,.28)}
+table.cols tr:last-child td{border-bottom:0}
+.badge{border-radius:999px;padding:1px 9px}
+.cmd{border-radius:16px;box-shadow:0 8px 20px -16px rgba(27,59,50,.5);transition:box-shadow .25s}
+.cmd:hover{box-shadow:0 14px 28px -16px rgba(27,59,50,.6)}
+.cmd-head{padding:12px 18px}
+.cmd-tag{border-radius:999px;padding:3px 11px}
+.diagram-frame{border-radius:24px;box-shadow:var(--shadow-lg)}
+/* rodapé e botão */
+footer{background:var(--ink);border-top:0;color:var(--paper)}
+footer h4{color:var(--paper)}
+footer .credits{color:rgba(234,240,235,.75)}
+footer .fine{color:rgba(234,240,235,.5)}
+#topBtn{background:var(--teal);color:#fff;box-shadow:0 12px 24px -10px rgba(47,143,131,.7)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+@media(max-width:860px){.hero{padding:56px 0 40px}.ficha-head{padding:30px 22px 22px}.ficha-body{padding-left:20px;padding-right:20px}}
 </style>
 </head>
 <body>
@@ -1336,5 +1398,25 @@
   </div>
 </footer>
 
+<button id="topBtn" aria-label="Voltar ao topo">↑</button>
+<script>
+  // Aba ativa do menu conforme a rolagem + botão de voltar ao topo
+  const links=[...document.querySelectorAll('.tabbar a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const topBtn=document.getElementById('topBtn');
+  function onScroll(){
+    const y=window.scrollY+140;
+    let cur=null; secs.forEach(sec=>{ if(sec.offsetTop<=y) cur=sec.id; });
+    links.forEach(a=>{
+      const on=a.getAttribute('href')==='#'+cur;
+      a.classList.toggle('active',on);
+      if(on) a.scrollIntoView({inline:'center',block:'nearest'});
+    });
+    topBtn.classList.toggle('show',window.scrollY>600);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  onScroll();
+</script>
 </body>
 </html>
